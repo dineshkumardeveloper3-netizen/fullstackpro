@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hello world project</title>
+
+    <!-- Suppress React defaultProps warnings from Recharts as early as possible -->
+    <script>
+      (function() {
+        // Store original functions
+        const originalWarn = console.warn;
+        const originalError = console.error;
+
+        // Override console.warn to catch React's formatted warnings
+        console.warn = function(msg, ...args) {
+          // Check if this is a React defaultProps warning
+          if (typeof msg === 'string' && msg.includes('Support for defaultProps will be removed')) {
+            // Check if any of the additional args mention XAxis or YAxis
+            const hasRechartsComponent = args.some(arg =>
+              typeof arg === 'string' && (arg.includes('XAxis') || arg.includes('YAxis'))
+            );
+            if (hasRechartsComponent) {
+              return; // Suppress completely
+            }
+          }
+
+          // Also check joined message
+          const fullMessage = [msg, ...args].join(' ');
+          if (fullMessage.includes('defaultProps') &&
+              (fullMessage.includes('XAxis') || fullMessage.includes('YAxis'))) {
+            return;
+          }
+
+          originalWarn.apply(console, arguments);
+        };
+
+        // Also override error just in case
+        console.error = function(...args) {
+          const message = args.join(' ');
+          if (message.includes('defaultProps') &&
+              (message.includes('XAxis') || message.includes('YAxis'))) {
+            return;
+          }
+          originalError.apply(console, args);
+        };
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script type="module" src="/client/App.tsx"></script>
+  </body>
+</html>
